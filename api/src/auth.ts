@@ -17,9 +17,10 @@ export function clientIp(req: Request): string | null {
 }
 
 export function actorOf(req: Request): Actor {
+  const person = req.user && !isViewer(req.user) ? req.user : null; // the read-only viewer is not a salon user
   return {
-    actorType: req.user ? 'USER' : req.terminal?.kind === 'KIOSK' ? 'KIOSK' : 'SYSTEM',
-    actorId: req.user?.id ?? null,
+    actorType: person ? 'USER' : req.terminal?.kind === 'KIOSK' ? 'KIOSK' : 'SYSTEM',
+    actorId: person?.id ?? null,
     terminalId: req.terminal?.id ?? null,
     ip: clientIp(req),
     ua: req.get('user-agent')?.slice(0, 300) ?? null,
@@ -59,7 +60,7 @@ function isPasswordSession(req: Request): boolean {
   if (!token) return false;
   try {
     const c = jwt.verify(token, config.jwtSecret) as Partial<SessionClaims>;
-    return c.typ === 'session' && c.m === 'password' && !c.tid;
+    return c.typ === 'session' && (c.m === 'password' || c.m === 'view') && !c.tid;
   } catch {
     return false;
   }
@@ -105,8 +106,8 @@ interface SessionClaims {
   typ: 'session';
   tid: number | null;
   bid: number;
-  /** how the session was started: PIN (paired device only) or password */
-  m: 'pin' | 'password';
+  /** how the session was started: PIN (paired device only), password, or platform admin read-only view */
+  m: 'pin' | 'password' | 'view';
 }
 
 export async function issueSession(user: { id: number }, terminalId: number | null, method: 'pin' | 'password' = 'pin') {
@@ -157,10 +158,40 @@ export async function authenticate(req: Request, _res: Response, next: NextFunct
   if (claims.tid && req.terminal && claims.tid !== req.terminal.id) return next(unauthorized('Session belongs to another terminal', 'SESSION_INVALID'));
   // resolveTenant already pinned the request to claims.bid; this is the belt to its braces.
   if (!req.business || claims.bid !== req.business.id) return next(unauthorized('Session belongs to another salon', 'SESSION_INVALID'));
+  if (claims.m === 'view') {
+    req.user = VIEWER;
+    return next();
+  }
   const user = await loadUser(Number(claims.sub));
   if (!user) return next(unauthorized('User disabled', 'SESSION_INVALID'));
   req.user = user;
   next();
+}
+
+// ---------------------------------------------------------------- platform admin: read-only view
+export const VIEW_MINUTES = 30;
+/** Read permissions only, and no exports or backups. */
+const VIEW_PERMS = ['dashboard.read', 'cards.read', 'history.read', 'customers.read', 'settings.read'];
+const VIEWER: AuthUser = { id: 0, name: 'Platform admin (view only)', username: 'platform', role: 'VIEWER', perms: new Set(VIEW_PERMS) };
+export const isViewer = (u: AuthUser | undefined) => u?.role === 'VIEWER';
+
+/** A 30-minute session that can look at one salon and change nothing. */
+export function issueViewSession(businessId: number) {
+  const expires_in = VIEW_MINUTES * 60;
+  const token = jwt.sign({ typ: 'session', tid: null, bid: businessId, m: 'view' } satisfies Omit<SessionClaims, 'sub'>, config.jwtSecret, {
+    subject: 'platform',
+    expiresIn: expires_in,
+    jwtid: randomUUID(),
+  });
+  return { token, expires_in };
+}
+
+/** Viewer sessions may only read (GET/HEAD) and sign out. */
+export function readOnlyGuard(req: Request, _res: Response, next: NextFunction) {
+  if (!isViewer(req.user)) return next();
+  if (req.method === 'GET' || req.method === 'HEAD') return next();
+  if (req.method === 'POST' && req.path === '/auth/logout') return next();
+  next(new ApiError(403, 'READ_ONLY', 'View-only access: the platform admin can look but not change anything.'));
 }
 
 export function revokeToken(token: string) {

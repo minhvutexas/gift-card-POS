@@ -5,7 +5,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import './types.js';
 import { API_ROOT, config } from './config.js';
-import { authenticate, terminalMiddleware } from './auth.js';
+import { authenticate, readOnlyGuard, terminalMiddleware } from './auth.js';
 import { errorHandler, notFound } from './errors.js';
 import { idempotency } from './idempotency.js';
 import { sseHandler } from './events.js';
@@ -77,6 +77,7 @@ export function createApp() {
   // … and a staff session
   v1.get('/events', authenticate, sseHandler);
   v1.use(authenticate);
+  v1.use(readOnlyGuard);
   v1.use(idempotency({ required: true }));
   v1.use(cardRoutes);
   v1.use(customerRoutes);

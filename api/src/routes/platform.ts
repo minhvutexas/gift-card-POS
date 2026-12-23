@@ -7,7 +7,7 @@ import { z } from 'zod';
 import { rmSync } from 'node:fs';
 import path from 'node:path';
 import { config } from '../config.js';
-import { clientIp, invalidateUser, sha256 } from '../auth.js';
+import { clientIp, invalidateUser, issueViewSession, sha256 } from '../auth.js';
 import { one, query, runAsBusiness, runAsSystem } from '../db.js';
 import { ApiError, unauthorized } from '../errors.js';
 import { audit } from '../audit.js';
@@ -149,6 +149,19 @@ router.post('/platform/businesses/:id/reset-owner', async (req, res) => {
     ...(password && !chosen ? { temporary_password: password } : {}),
     note: keep ? 'Username changed. Password unchanged.' : chosen ? 'Password changed.' : 'Give this to the owner. Ask them to change it after logging in.',
   });
+});
+
+/**
+ * Look inside a salon without changing anything: a 30-minute read-only
+ * session (no exports, no backups). Saved in the salon's audit log.
+ */
+router.post('/platform/businesses/:id/view', async (req, res) => {
+  const id = bizId(req);
+  const b = await mustExist(id);
+  if (b.status !== 'ACTIVE') throw new ApiError(409, 'BUSINESS_SUSPENDED', 'This salon is suspended. Reactivate it to view it.');
+  await runAsBusiness(id, () => audit(platformActor(req), 'platform.viewed', { entityType: 'business', entityId: id }));
+  console.warn(`[platform] read-only view of ${b.slug} (#${id}) from ${clientIp(req)}`);
+  res.status(201).json({ ...issueViewSession(id), business: { id: b.id, slug: b.slug, name: b.name } });
 });
 
 /** Owner lost every paired device: issue a fresh POS terminal key. */

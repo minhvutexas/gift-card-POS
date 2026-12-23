@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { App } from './App';
 import { SessionProvider } from './lib/session';
 import { ToastProvider } from './lib/toast';
-import { ApiError } from './lib/api';
+import { ApiError, consumeViewLink } from './lib/api';
 import './index.css';
 
 const qc = new QueryClient({
@@ -17,6 +17,8 @@ const qc = new QueryClient({
     },
   },
 });
+
+consumeViewLink();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

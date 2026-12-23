@@ -30,7 +30,7 @@ export const setBusinessOverride = (slug: string | null) => {
   businessOverride = slug;
 };
 
-const safe = <T,>(fn: () => T, fallback: T): T => {
+const safe = <T>(fn: () => T, fallback: T): T => {
   try {
     return fn();
   } catch {
@@ -38,14 +38,57 @@ const safe = <T,>(fn: () => T, fallback: T): T => {
   }
 };
 
+/**
+ * Platform admin "view salon (read-only)": lives in sessionStorage, so it stays
+ * in the one browser tab it was opened in and never touches this device's own
+ * salon session or terminal key.
+ */
+const VIEW_KEY = 'gc.view';
+export interface ViewInfo {
+  token: string | null;
+  name: string;
+  expiresAt: number;
+}
+export const viewMode = {
+  get(): ViewInfo | null {
+    return safe(() => JSON.parse(sessionStorage.getItem(VIEW_KEY) ?? 'null') as ViewInfo | null, null);
+  },
+  start(v: ViewInfo) {
+    safe(() => sessionStorage.setItem(VIEW_KEY, JSON.stringify(v)), undefined);
+  },
+  end() {
+    safe(() => sessionStorage.removeItem(VIEW_KEY), undefined);
+  },
+};
+
+/**
+ * /view#t=<token>&n=<salon name>&e=<expires ms> (opened by the platform admin page).
+ * Runs before React starts, so the session loads straight from the view token.
+ */
+export function consumeViewLink() {
+  if (window.location.pathname !== '/view') return;
+  const h = new URLSearchParams(window.location.hash.slice(1));
+  const token = h.get('t');
+  if (token) viewMode.start({ token, name: h.get('n') ?? 'Salon', expiresAt: Number(h.get('e')) || Date.now() + 30 * 60_000 });
+  window.history.replaceState(null, '', '/'); // drop the token from the address bar
+}
+
 export const store = {
   get token(): string | null {
+    const v = viewMode.get();
+    if (v) return v.token;
     return safe(() => localStorage.getItem(TOKEN_KEY), null);
   },
   set token(v: string | null) {
+    const view = viewMode.get();
+    if (view) {
+      viewMode.start({ ...view, token: v }); // a dropped view token ends the view, never falls back
+      return;
+    }
     safe(() => (v ? localStorage.setItem(TOKEN_KEY, v) : localStorage.removeItem(TOKEN_KEY)), undefined);
   },
   get terminalKey(): string | null {
+    if (viewMode.get()) return null; // this device's pairing belongs to its own salon
     return safe(() => localStorage.getItem(TERMINAL_KEY), null) ?? import.meta.env.VITE_TERMINAL_KEY ?? null;
   },
   set terminalKey(v: string | null) {

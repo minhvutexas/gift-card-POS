@@ -14,7 +14,8 @@ import { LockScreen, LoginPage } from './features/auth/LoginPage';
 import { SignupPage } from './features/signup/SignupPage';
 import { PlatformPage } from './features/platform/PlatformPage';
 import { LandingPage } from './features/landing/LandingPage';
-import { store } from './lib/api';
+import { ViewBanner, ViewEnded, ViewStart } from './components/ViewMode';
+import { store, viewMode } from './lib/api';
 
 /** Global keyboard shortcuts: Alt+N new card, Alt+R redeem. */
 function Shortcuts() {
@@ -53,12 +54,14 @@ function Staff() {
         <span className="sr-only">Loading</span>
       </div>
     );
+  if (!me && viewMode.get()) return <ViewEnded />;
   // New visitors at the home address see the intro page; everyone else signs in.
   if (!me) return pathname === '/' && !authError && !knownDevice() ? <LandingPage /> : <LoginPage />;
   return (
     <ApprovalProvider>
       <CardActionsProvider>
         <Shortcuts />
+        <ViewBanner />
         <Routes>
           <Route element={<Layout />}>
             <Route index element={<DashboardPage />} />
@@ -101,6 +104,7 @@ export function App() {
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/welcome" element={<LandingPage />} />
         <Route path="/platform" element={<PlatformPage />} />
+        <Route path="/view" element={<ViewStart />} />
         <Route path="/*" element={<Staff />} />
       </Routes>
       <Watermark />

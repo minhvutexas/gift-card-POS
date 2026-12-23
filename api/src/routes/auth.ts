@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { z } from 'zod';
 import {
-  actorOf, authenticate, clientIp, issueApprovalToken, issueSession, revokeToken, verifyPassword, verifyPin, can,
+  actorOf, authenticate, clientIp, isViewer, issueApprovalToken, issueSession, revokeToken, verifyPassword, verifyPin, can,
   type ApprovalAction,
 } from '../auth.js';
 import { audit } from '../audit.js';
@@ -85,7 +85,8 @@ router.post('/auth/pin-login', loginLimiter, async (req, res) => {
 router.post('/auth/logout', authenticate, async (req, res) => {
   const token = req.get('authorization')?.slice(7);
   if (token) revokeToken(token);
-  await audit(actorOf(req), 'auth.logout', { entityType: 'user', entityId: req.user!.id });
+  if (isViewer(req.user)) await audit(actorOf(req), 'platform.view_ended', { entityType: 'business', entityId: req.business!.id });
+  else await audit(actorOf(req), 'auth.logout', { entityType: 'user', entityId: req.user!.id });
   res.json({ ok: true });
 });
 

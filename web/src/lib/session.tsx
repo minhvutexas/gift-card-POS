@@ -87,7 +87,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   // Activity lock: after N idle minutes, require the PIN again (session stays alive).
   useEffect(() => {
-    if (!me) return;
+    if (!me || me.user.role === 'VIEWER') return; // the read-only viewer has no PIN to unlock with
     const mins = me.settings.security.activity_lock_min;
     if (!mins) return;
     const bump = () => (lastActivity.current = Date.now());
