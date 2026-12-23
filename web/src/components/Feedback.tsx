@@ -67,6 +67,9 @@ export const PLAN_LIMITS: [string, number][] = [
   ['PREMIER', 10000],
 ];
 
+/** Monthly price shown to salons; plans without one are "contact us". */
+export const PLAN_PRICE: Record<string, string> = { STARTER: '$15/month', PLUS: '$30/month' };
+
 export const PLAN_NAME: Record<string, string> = { FREE: 'Free', STARTER: 'Starter', PLUS: 'Plus', EXTRA: 'Extra', PREMIER: 'Premier' };
 
 /** Shown when a salon has used every gift card its plan allows. */
@@ -81,7 +84,7 @@ export function LimitReachedPanel({ tier, limit, used }: { tier?: string; limit?
       <ul className="text-sm text-zinc-600 dark:text-zinc-300">
         {PLAN_LIMITS.filter(([, n]) => n > (limit ?? 50)).map(([k, n]) => (
           <li key={k}>
-            {PLAN_NAME[k]}: up to {n.toLocaleString('en-US')} gift cards
+            {PLAN_NAME[k]}: up to {n.toLocaleString('en-US')} gift cards{PLAN_PRICE[k] ? ` · ${PLAN_PRICE[k]}` : ''}
           </li>
         ))}
       </ul>

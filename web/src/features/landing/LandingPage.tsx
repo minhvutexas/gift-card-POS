@@ -71,18 +71,19 @@ const T = {
     plansSub: 'Bắt đầu miễn phí. Khi tiệm cần nhiều thẻ hơn, liên hệ để nâng gói.',
     plans: [
       ['Free', 'Miễn phí', '50 gift card'],
-      ['Starter', 'Liên hệ', '150 gift card'],
-      ['Plus', 'Liên hệ', '500 gift card'],
+      ['Starter', '$15', '150 gift card'],
+      ['Plus', '$30', '500 gift card'],
       ['Extra', 'Liên hệ', '1.000 gift card'],
       ['Premier', 'Liên hệ', '10.000 gift card'],
     ],
     plansAll: 'Tất cả gói đều có đầy đủ tính năng.',
+    perMonth: '/ tháng',
     contactUs: 'Liên hệ',
     faqTitle: 'Câu hỏi thường gặp',
     faq: [
       [
         'Có thật sự miễn phí không?',
-        'Có. Gói Free dùng đầy đủ tính năng, tối đa 50 gift card. Cần nhiều hơn thì liên hệ để nâng lên gói Starter (150), Plus (500), Extra (1.000) hoặc Premier (10.000).',
+        'Có. Gói Free dùng đầy đủ tính năng, tối đa 50 gift card. Cần nhiều hơn thì liên hệ để nâng lên gói Starter (150 thẻ, $15/tháng), Plus (500 thẻ, $30/tháng), Extra (1.000) hoặc Premier (10.000).',
       ],
       ['Có cần cài app không?', 'Không. Mở giftcards.unijv.com trên trình duyệt của điện thoại, iPad hoặc máy tính là dùng được.'],
       ['Dữ liệu tiệm tôi có riêng tư không?', 'Có. Dữ liệu mỗi tiệm được tách riêng. Chỉ chủ tiệm và thợ của tiệm đó mới xem được.'],
@@ -142,18 +143,19 @@ const T = {
     plansSub: 'Start free. When your salon needs more cards, contact us to upgrade.',
     plans: [
       ['Free', '$0', '50 gift cards'],
-      ['Starter', 'Contact us', '150 gift cards'],
-      ['Plus', 'Contact us', '500 gift cards'],
+      ['Starter', '$15', '150 gift cards'],
+      ['Plus', '$30', '500 gift cards'],
       ['Extra', 'Contact us', '1,000 gift cards'],
       ['Premier', 'Contact us', '10,000 gift cards'],
     ],
     plansAll: 'Every plan includes every feature.',
+    perMonth: '/ month',
     contactUs: 'Contact us',
     faqTitle: 'Questions',
     faq: [
       [
         'Is it really free?',
-        'Yes. The Free plan has every feature, for up to 50 gift cards. Need more? Contact us about Starter (150), Plus (500), Extra (1,000) or Premier (10,000).',
+        'Yes. The Free plan has every feature, for up to 50 gift cards. Need more? Contact us about Starter (150 cards, $15/month), Plus (500 cards, $30/month), Extra (1,000) or Premier (10,000).',
       ],
       ['Do I need to install an app?', 'No. Open giftcards.unijv.com in the browser on a phone, iPad or computer.'],
       ['Is my salon’s data private?', 'Yes. Each salon’s data is kept separate. Only that salon’s owner and staff can see it.'],
@@ -397,7 +399,10 @@ export function LandingPage() {
                   className={`flex flex-col rounded-xl border bg-white p-5 dark:bg-zinc-900 ${i === 0 ? 'border-zinc-900 dark:border-white' : 'border-zinc-200 dark:border-zinc-800'}`}
                 >
                   <h3 className="font-semibold">{name}</h3>
-                  <p className="mt-2 text-2xl font-semibold">{price}</p>
+                  <p className="mt-2 text-2xl font-semibold">
+                    {price}
+                    {i > 0 && price.startsWith('$') && <span className="ml-1 text-base font-medium text-zinc-500 dark:text-zinc-400">{t.perMonth}</span>}
+                  </p>
                   <p className="mt-1 text-zinc-600 dark:text-zinc-300">{cards}</p>
                   <div className="mt-auto pt-6">
                     {i === 0 ? (
