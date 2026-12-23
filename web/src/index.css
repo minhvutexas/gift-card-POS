@@ -26,14 +26,15 @@
 }
 
 /* Thermal-receipt printing (browser / AirPrint mode) */
-#print-receipt {
+#print-receipt,
+#print-giftcard {
   display: none;
 }
 @media print {
   @page {
     margin: 0;
   }
-  body > *:not(#print-receipt) {
+  body > *:not(#print-receipt):not(#print-giftcard) {
     display: none !important;
   }
   #print-receipt {
@@ -42,6 +43,16 @@
     font-size: 12px;
     color: #000;
     padding: 2mm 4mm;
+  }
+  /* Shared gift card picture: real card size (3.375in x 2.125in) */
+  #print-giftcard {
+    display: block;
+    padding: 0.5in;
+  }
+  #print-giftcard img {
+    display: block;
+    width: 3.375in;
+    height: auto;
   }
   /* Scale the barcode SVG to its mm box, keeping proportions */
   #print-receipt .receipt-barcode svg {

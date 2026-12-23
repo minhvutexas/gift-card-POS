@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeftRight, Ban, CalendarClock, Combine, Eye, FileText, MoreVertical, Printer, Receipt, RefreshCcw,
-  Scissors, Send, Snowflake, StickyNote, Tag as TagIcon, Trash2, Undo2, Wallet, Sun, Repeat, Power, KeyRound,
+  Scissors, Send, Share2, Snowflake, StickyNote, Tag as TagIcon, Trash2, Undo2, Wallet, Sun, Repeat, Power, KeyRound,
 } from 'lucide-react';
 import { openPdf } from '../../lib/api';
 import { useSession } from '../../lib/session';
@@ -30,6 +30,7 @@ export const CARD_ITEMS: Item[] = [
   { kind: 'freeze', label: 'Freeze', icon: Snowflake, perm: 'cards.freeze', show: (c) => !terminal(c) && c.status !== 'FROZEN' },
   { kind: 'unfreeze', label: 'Unfreeze', icon: Sun, perm: 'cards.freeze', show: (c) => c.status === 'FROZEN' },
   { kind: 'print', label: 'Print receipt', icon: Printer, perm: 'cards.print', show: () => true },
+  { kind: 'share', label: 'Share as picture', icon: Share2, perm: 'cards.print', show: live },
   { kind: 'send', label: 'Email / SMS', icon: Send, perm: 'cards.send', show: (c) => !terminal(c) },
   { kind: 'tags', label: 'Label & tags', icon: TagIcon, perm: 'cards.edit', show: () => true },
   { kind: 'note', label: 'Add note', icon: StickyNote, perm: 'cards.edit', show: () => true },

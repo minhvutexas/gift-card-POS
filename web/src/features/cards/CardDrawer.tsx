@@ -50,7 +50,7 @@ function Body({ d, tz }: { d: Detail; tz?: string }) {
   const { card } = d;
   const { items, run } = useCardItems(card);
   const { open } = useCardActions();
-  const primary = items.filter((i) => ['redeem', 'reload', 'activate', 'print', 'freeze', 'unfreeze'].includes(i.kind));
+  const primary = items.filter((i) => ['redeem', 'reload', 'activate', 'print', 'share', 'freeze', 'unfreeze'].includes(i.kind));
   const rest = items.filter((i) => !primary.includes(i) && i.kind !== 'details');
 
   return (

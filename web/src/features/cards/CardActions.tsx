@@ -8,13 +8,14 @@ import { ReasonModal } from './ReasonModal';
 import { TransferModal } from './TransferModal';
 import { ReplaceModal, SendModal, TagsModal, NoteModal, ExpiryModal, PinModal } from './MiscModals';
 import { ArchiveZeroModal } from './ArchiveZeroModal';
+import { ShareCardModal } from './ShareCardModal';
 import { CardDrawer } from './CardDrawer';
 
 export type ActionKind =
   | 'issue' | 'redeem' | 'reload' | 'refund' | 'adjust' | 'activate'
   | 'freeze' | 'unfreeze' | 'void' | 'delete'
   | 'transfer' | 'merge' | 'split' | 'replace'
-  | 'send' | 'tags' | 'note' | 'expiry' | 'pin' | 'details' | 'archive';
+  | 'send' | 'share' | 'tags' | 'note' | 'expiry' | 'pin' | 'details' | 'archive';
 
 interface Ctx {
   open: (kind: ActionKind, card?: Card | null, extra?: Record<string, unknown>) => void;
@@ -53,6 +54,7 @@ export function CardActionsProvider({ children }: { children: ReactNode }) {
       {(k === 'transfer' || k === 'merge' || k === 'split') && card && <TransferModal kind={k} card={card} onClose={close} />}
       {k === 'replace' && card && <ReplaceModal card={card} onClose={close} />}
       {k === 'send' && card && <SendModal card={card} onClose={close} />}
+      {k === 'share' && card && <ShareCardModal card={card} onClose={close} />}
       {k === 'tags' && card && <TagsModal card={card} onClose={close} />}
       {k === 'note' && card && <NoteModal card={card} onClose={close} />}
       {k === 'expiry' && card && <ExpiryModal card={card} onClose={close} />}
