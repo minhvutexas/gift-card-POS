@@ -19,10 +19,11 @@ import {
 import { Logo } from '../../components/Logo';
 import { SUPPORT } from '../../components/Feedback';
 import { PrintSection } from './PrintSection';
+import { EGiftSection } from './EGiftSection';
 
 /**
  * Public home (marketing route: Home / landing).
- * Nav → hero → fit check → features → how it works → plans → printed cards → FAQ → CTA → footer.
+ * Nav → hero → fit check → features → how it works → e-gift → plans → printed cards → FAQ → CTA → footer.
  * Bilingual: Vietnamese / English, following the visitor's phone language.
  */
 type Lang = 'vi' | 'en';
@@ -46,7 +47,7 @@ const T = {
     fitNo: 'Có thể chưa phù hợp nếu bạn cần',
     fitNoList: [
       'Bán gift card online và nhận thanh toán thẻ trên web',
-      'Gửi gift card qua email hoặc tin nhắn ngay bây giờ',
+      'Hệ thống tự gửi gift card qua email hoặc tin nhắn (hiện tại: gửi hình gift card từ điện thoại của tiệm)',
       'Giao diện app bằng tiếng Việt (app hiện dùng tiếng Anh, chữ to, dễ bấm)',
     ],
     featuresTitle: 'Mọi thứ tiệm cần để quản lý gift card',
@@ -81,6 +82,10 @@ const T = {
       ['Có cần cài app không?', 'Không. Mở giftcards.unijv.com trên trình duyệt của điện thoại, iPad hoặc máy tính là dùng được.'],
       ['Dữ liệu tiệm tôi có riêng tư không?', 'Có. Dữ liệu mỗi tiệm được tách riêng. Chỉ chủ tiệm và thợ của tiệm đó mới xem được.'],
       ['Khách làm mất thẻ thì sao?', 'Tìm thẻ theo tên hoặc số điện thoại khách, bấm Replace. Số dư chuyển sang thẻ mới, thẻ cũ bị khoá.'],
+      [
+        'Không có thẻ nhựa thì bán được không?',
+        'Được. Bấm Share as picture để tạo hình gift card có mã vạch, rồi gửi cho khách qua tin nhắn hoặc email, hoặc in ra giấy.',
+      ],
       ['In thẻ nhựa mất bao lâu?', 'In xong trong 2–3 ngày làm việc, cộng thêm thời gian ship. Gửi logo hoặc mẫu thiết kế qua email để bắt đầu.'],
       ['Đến giới hạn 50 thẻ thì sao?', 'Thẻ đã bán vẫn dùng bình thường. Chỉ cần liên hệ để nâng gói khi muốn bán thêm thẻ mới.'],
     ],
@@ -107,7 +112,10 @@ const T = {
       'Wants customers to check their own balance',
     ],
     fitNo: 'Maybe not yet if you need',
-    fitNoList: ['To sell gift cards online and take card payments on the web', 'To deliver gift cards by email or text right now'],
+    fitNoList: [
+      'To sell gift cards online and take card payments on the web',
+      'Automatic email or text delivery from the system (today: send a gift card picture from the salon’s phone)',
+    ],
     featuresTitle: 'Everything a salon needs to run gift cards',
     features: [
       ['Sell a card in seconds', 'Pick $25, $50, $100 or type an amount. Scan a card or get a number made for you. Print a receipt with a barcode.'],
@@ -142,6 +150,10 @@ const T = {
       [
         'What if a customer loses their card?',
         'Find the card by the customer’s name or phone and tap Replace. The balance moves to a new card and the old one is blocked.',
+      ],
+      [
+        'Can I sell gift cards without plastic cards?',
+        'Yes. Tap Share as picture to make a gift card picture with a barcode, then text or email it to the customer, or print it on paper.',
       ],
       ['How long does card printing take?', 'Cards are printed in 2–3 business days, plus shipping. Email us your logo or design to start.'],
       ['What happens at 50 cards?', 'Cards you already sold keep working. Contact us to upgrade when you want to sell more.'],
@@ -358,6 +370,8 @@ export function LandingPage() {
             ))}
           </ol>
         </section>
+
+        <EGiftSection lang={lang} />
 
         {/* Plans */}
         <section aria-labelledby="plans" className="border-y border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900/40">
