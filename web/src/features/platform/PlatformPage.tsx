@@ -48,7 +48,7 @@ interface Salon {
   cid: string;
   slug: string;
   owner_username: string | null;
-  plan: 'FREE' | 'EXTRA' | 'PREMIER';
+  plan: 'FREE' | 'STARTER' | 'PLUS' | 'EXTRA' | 'PREMIER';
   card_limit: number;
   cards_counted: number;
   name: string;
@@ -280,6 +280,8 @@ function Salons({ onLogout }: { onLogout: () => void }) {
                         onChange={(e) => setPlan.mutate({ id: s.id, plan: e.target.value as Salon['plan'] })}
                       >
                         <option value="FREE">Free · 50</option>
+                        <option value="STARTER">Starter · 150</option>
+                        <option value="PLUS">Plus · 500</option>
                         <option value="EXTRA">Extra · 1,000</option>
                         <option value="PREMIER">Premier · 10,000</option>
                       </select>

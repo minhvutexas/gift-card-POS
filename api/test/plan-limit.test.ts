@@ -1,4 +1,4 @@
-/** Plans: FREE 50 · EXTRA 1,000 · PREMIER 10,000 gift cards per salon. */
+/** Plans: FREE 50 · STARTER 150 · PLUS 500 · EXTRA 1,000 · PREMIER 10,000 gift cards per salon. */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import request from 'supertest';
 import type { Express } from 'express';
@@ -63,6 +63,15 @@ describe('plan card limit', () => {
 
     expect((await request(app).post(`/api/v1/platform/businesses/${bizId}/plan`).set(p).send({ plan: 'GOLD' })).status).toBe(400);
     expect((await request(app).post(`/api/v1/platform/businesses/${bizId}/plan`).set(h).send({ plan: 'PREMIER' })).status).toBe(401); // salons can't upgrade themselves
+
+    for (const [plan, limit] of [['STARTER', 150], ['PLUS', 500]] as const) {
+      const r = await request(app).post(`/api/v1/platform/businesses/${bizId}/plan`).set(p).send({ plan });
+      expect(r.status).toBe(200);
+      expect(r.body).toMatchObject({ plan, card_limit: limit });
+      expect((await request(app).get('/api/v1/auth/me').set(h)).body.plan).toMatchObject({ tier: plan, limit });
+      const lim = await runAsBusiness(bizId, () => one<{ n: number }>('SELECT fn_card_limit($1) AS n', [plan]));
+      expect(lim!.n).toBe(limit);
+    }
 
     const up = await request(app).post(`/api/v1/platform/businesses/${bizId}/plan`).set(p).send({ plan: 'EXTRA' });
     expect(up.status).toBe(200);

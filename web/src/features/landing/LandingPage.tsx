@@ -71,6 +71,8 @@ const T = {
     plansSub: 'Bắt đầu miễn phí. Khi tiệm cần nhiều thẻ hơn, liên hệ để nâng gói.',
     plans: [
       ['Free', 'Miễn phí', '50 gift card'],
+      ['Starter', 'Liên hệ', '150 gift card'],
+      ['Plus', 'Liên hệ', '500 gift card'],
       ['Extra', 'Liên hệ', '1.000 gift card'],
       ['Premier', 'Liên hệ', '10.000 gift card'],
     ],
@@ -78,7 +80,10 @@ const T = {
     contactUs: 'Liên hệ',
     faqTitle: 'Câu hỏi thường gặp',
     faq: [
-      ['Có thật sự miễn phí không?', 'Có. Gói Free dùng đầy đủ tính năng, tối đa 50 gift card. Cần nhiều hơn thì liên hệ để nâng lên gói Extra hoặc Premier.'],
+      [
+        'Có thật sự miễn phí không?',
+        'Có. Gói Free dùng đầy đủ tính năng, tối đa 50 gift card. Cần nhiều hơn thì liên hệ để nâng lên gói Starter (150), Plus (500), Extra (1.000) hoặc Premier (10.000).',
+      ],
       ['Có cần cài app không?', 'Không. Mở giftcards.unijv.com trên trình duyệt của điện thoại, iPad hoặc máy tính là dùng được.'],
       ['Dữ liệu tiệm tôi có riêng tư không?', 'Có. Dữ liệu mỗi tiệm được tách riêng. Chỉ chủ tiệm và thợ của tiệm đó mới xem được.'],
       ['Khách làm mất thẻ thì sao?', 'Tìm thẻ theo tên hoặc số điện thoại khách, bấm Replace. Số dư chuyển sang thẻ mới, thẻ cũ bị khoá.'],
@@ -137,6 +142,8 @@ const T = {
     plansSub: 'Start free. When your salon needs more cards, contact us to upgrade.',
     plans: [
       ['Free', '$0', '50 gift cards'],
+      ['Starter', 'Contact us', '150 gift cards'],
+      ['Plus', 'Contact us', '500 gift cards'],
       ['Extra', 'Contact us', '1,000 gift cards'],
       ['Premier', 'Contact us', '10,000 gift cards'],
     ],
@@ -144,7 +151,10 @@ const T = {
     contactUs: 'Contact us',
     faqTitle: 'Questions',
     faq: [
-      ['Is it really free?', 'Yes. The Free plan has every feature, for up to 50 gift cards. Need more? Contact us about Extra or Premier.'],
+      [
+        'Is it really free?',
+        'Yes. The Free plan has every feature, for up to 50 gift cards. Need more? Contact us about Starter (150), Plus (500), Extra (1,000) or Premier (10,000).',
+      ],
       ['Do I need to install an app?', 'No. Open giftcards.unijv.com in the browser on a phone, iPad or computer.'],
       ['Is my salon’s data private?', 'Yes. Each salon’s data is kept separate. Only that salon’s owner and staff can see it.'],
       [
@@ -380,16 +390,16 @@ export function LandingPage() {
               {t.plansTitle}
             </h2>
             <p className="mt-2 text-zinc-600 dark:text-zinc-300">{t.plansSub}</p>
-            <div className="mt-6 grid gap-4 md:grid-cols-3">
+            <div className="mt-6 grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
               {t.plans.map(([name, price, cards], i) => (
                 <div
                   key={name}
-                  className={`flex flex-col rounded-xl border bg-white p-6 dark:bg-zinc-900 ${i === 0 ? 'border-zinc-900 dark:border-white' : 'border-zinc-200 dark:border-zinc-800'}`}
+                  className={`flex flex-col rounded-xl border bg-white p-5 dark:bg-zinc-900 ${i === 0 ? 'border-zinc-900 dark:border-white' : 'border-zinc-200 dark:border-zinc-800'}`}
                 >
                   <h3 className="font-semibold">{name}</h3>
                   <p className="mt-2 text-2xl font-semibold">{price}</p>
                   <p className="mt-1 text-zinc-600 dark:text-zinc-300">{cards}</p>
-                  <div className="mt-6">
+                  <div className="mt-auto pt-6">
                     {i === 0 ? (
                       <Link to="/signup" className={`${btnPrimary} w-full`}>
                         {t.signUp}

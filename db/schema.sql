@@ -100,17 +100,19 @@ END $$;
 ALTER TABLE businesses ALTER COLUMN cid SET NOT NULL;
 
 -- Plan = how many gift cards a salon may keep. Set by the platform admin.
---   FREE 50 · EXTRA 1,000 · PREMIER 10,000
+--   FREE 50 · STARTER 150 · PLUS 500 · EXTRA 1,000 · PREMIER 10,000
 ALTER TABLE businesses ADD COLUMN IF NOT EXISTS plan VARCHAR(12) NOT NULL DEFAULT 'FREE';
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'businesses_plan_check') THEN
-    ALTER TABLE businesses ADD CONSTRAINT businesses_plan_check CHECK (plan IN ('FREE','EXTRA','PREMIER'));
+  -- re-created when the list of plans changes (older databases had 3 plans)
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'businesses_plan_check' AND pg_get_constraintdef(oid) LIKE '%STARTER%') THEN
+    ALTER TABLE businesses DROP CONSTRAINT IF EXISTS businesses_plan_check;
+    ALTER TABLE businesses ADD CONSTRAINT businesses_plan_check CHECK (plan IN ('FREE','STARTER','PLUS','EXTRA','PREMIER'));
   END IF;
 END $$;
 
 CREATE OR REPLACE FUNCTION fn_card_limit(p_plan TEXT) RETURNS INT
 LANGUAGE sql IMMUTABLE AS $$
-  SELECT CASE p_plan WHEN 'PREMIER' THEN 10000 WHEN 'EXTRA' THEN 1000 ELSE 50 END
+  SELECT CASE p_plan WHEN 'PREMIER' THEN 10000 WHEN 'EXTRA' THEN 1000 WHEN 'PLUS' THEN 500 WHEN 'STARTER' THEN 150 ELSE 50 END
 $$;
 
 -- Platform-wide switches set by the platform admin (not per salon, no RLS).

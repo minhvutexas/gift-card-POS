@@ -196,7 +196,7 @@ router.put('/platform/settings', async (req, res) => {
   res.json(next);
 });
 
-/** Change a salon's plan (card limit): FREE 50 · EXTRA 1,000 · PREMIER 10,000. */
+/** Change a salon's plan (card limit): FREE 50 · STARTER 150 · PLUS 500 · EXTRA 1,000 · PREMIER 10,000. */
 router.post('/platform/businesses/:id/plan', async (req, res) => {
   const id = bizId(req);
   const { plan } = z.object({ plan: z.enum(PLANS) }).parse(req.body);
