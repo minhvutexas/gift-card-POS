@@ -68,7 +68,7 @@ router.post('/signup', limiter(), async (req, res) => {
   const b = signupBody.parse(req.body);
   if (await slugTaken(b.slug)) throw new ApiError(409, 'SLUG_TAKEN', 'That Salon ID is taken', 'slug');
 
-  const [passwordHash, pinHash] = await Promise.all([bcrypt.hash(b.password, 10), b.pin ? bcrypt.hash(b.pin, 10) : Promise.resolve(null)]);
+  const [passwordHash, pinHash] = await Promise.all([bcrypt.hash(b.password, config.bcryptRounds), b.pin ? bcrypt.hash(b.pin, config.bcryptRounds) : Promise.resolve(null)]);
   const terminalKey = `gct_${randomBytes(24).toString('base64url')}`;
 
   // One transaction: platform step (create the salon), then everything else

@@ -1,6 +1,7 @@
 import { parse } from 'csv-parse/sync';
 import bcrypt from 'bcryptjs';
 import type pg from 'pg';
+import { config } from '../config.js';
 import { one, query, withTx } from '../db.js';
 import { ApiError } from '../errors.js';
 import { parseMoney } from '../money.js';
@@ -150,7 +151,7 @@ export async function runImport(actor: Actor, input: { filename: string; csv: st
               customer_id: customerId,
               label: p.f.label || null,
               expires_at: p.expires,
-              pin_hash: p.f.pin ? await bcrypt.hash(p.f.pin, 10) : null,
+              pin_hash: p.f.pin ? await bcrypt.hash(p.f.pin, config.bcryptRounds) : null,
               channel: 'IMPORT',
               external_ref: `IMPORT-${job!.id}`,
             },

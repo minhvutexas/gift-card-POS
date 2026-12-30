@@ -22,6 +22,7 @@ const ROLE = 'giftcard_test';
 const PASSWORD = 'giftcard_test';
 
 export async function setup() {
+  process.env.BCRYPT_ROUNDS ??= '4'; // demo seed hashes, same cost as vitest.config env
   if (process.env.TEST_DATABASE_URL) {
     adminUrl = process.env.TEST_DATABASE_URL;
   } else {

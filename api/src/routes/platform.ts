@@ -127,7 +127,7 @@ router.post('/platform/businesses/:id/reset-owner', async (req, res) => {
   const keep = !!b.keep_password && b.password === undefined;
   const chosen = b.password !== undefined;
   const password = keep ? null : (b.password ?? randomBytes(9).toString('base64url')); // generated: 12 chars
-  const hash = password ? await bcrypt.hash(password, 10) : null;
+  const hash = password ? await bcrypt.hash(password, config.bcryptRounds) : null;
   const owner = await runAsBusiness(id, async () => {
     const u = await one<{ id: number; username: string; name: string }>(
       `UPDATE users SET username = COALESCE($2, username), password_hash = COALESCE($3, password_hash),

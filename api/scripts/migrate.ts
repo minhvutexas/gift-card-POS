@@ -32,6 +32,7 @@ export async function migrate(databaseUrl: string, opts: { skipDemoSeed?: boolea
   const log = (m: string) => !opts.quiet && console.log(m);
   try {
     if (opts.skipDemoSeed) await client.query(`SET gc.skip_demo_seed = 'on'`);
+    if (process.env.BCRYPT_ROUNDS) await client.query(`SELECT set_config('gc.bcrypt_rounds', $1, false)`, [process.env.BCRYPT_ROUNDS]); // demo seed hash cost
     log(`→ applying ${path.join(dbDir, 'schema.sql')}`);
     await client.query(readFileSync(path.join(dbDir, 'schema.sql'), 'utf8'));
 

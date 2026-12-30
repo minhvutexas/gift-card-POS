@@ -3,6 +3,7 @@ import { z } from 'zod';
 import bcrypt from 'bcryptjs';
 import { actorOf, can, requireApproval, requirePerm } from '../auth.js';
 import { audit, auditQuiet } from '../audit.js';
+import { config } from '../config.js';
 import { one, query } from '../db.js';
 import { ApiError, forbidden, toApiError } from '../errors.js';
 import { getAllSettings } from '../settings.js';
@@ -150,7 +151,7 @@ router.post('/cards', requirePerm('cards.issue'), async (req, res) => {
       label: b.label,
       color_tag: b.color_tag,
       expires_at: b.expires_at,
-      pin_hash: b.pin ? await bcrypt.hash(b.pin, 10) : null,
+      pin_hash: b.pin ? await bcrypt.hash(b.pin, config.bcryptRounds) : null,
       tag_ids: b.tag_ids,
       external_ref: b.external_ref,
     },
@@ -174,7 +175,7 @@ router.patch('/cards/:id', requirePerm('cards.edit'), async (req, res) => {
     .parse(req.body);
   const { pin: newPin, ...rest } = b;
   const patch: cards.CardPatch = { ...rest };
-  if (newPin !== undefined) patch.pin_hash = newPin === null ? null : await bcrypt.hash(newPin, 10);
+  if (newPin !== undefined) patch.pin_hash = newPin === null ? null : await bcrypt.hash(newPin, config.bcryptRounds);
   res.json(await cards.updateCard(actorOf(req), cardId(req), patch));
 });
 

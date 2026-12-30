@@ -180,7 +180,7 @@ router.post('/users', requirePerm('users.manage'), async (req, res) => {
   if (b.pin) await assertPinUnique(b.pin);
   const row = await one(
     `INSERT INTO users (name, username, role, pin_hash, password_hash) VALUES ($1,$2,$3::role_name,$4,$5) RETURNING id, name, username, role::text, active`,
-    [b.name, b.username, b.role, b.pin ? await bcrypt.hash(b.pin, 10) : null, b.password ? await bcrypt.hash(b.password, 10) : null],
+    [b.name, b.username, b.role, b.pin ? await bcrypt.hash(b.pin, config.bcryptRounds) : null, b.password ? await bcrypt.hash(b.password, config.bcryptRounds) : null],
   );
   await audit(actorOf(req), 'user.created', { entityType: 'user', entityId: row!.id, payload: { username: b.username, role: b.role } });
   res.status(201).json(row);
@@ -205,7 +205,7 @@ router.patch('/users/:id', requirePerm('users.manage'), async (req, res) => {
        pin_hash = COALESCE($5, pin_hash), password_hash = COALESCE($6, password_hash), active = COALESCE($7, active),
        failed_pin_attempts = 0, locked_until = NULL
      WHERE id = $1 RETURNING id, name, username, role::text, active`,
-    [id, b.name ?? null, b.username ?? null, b.role ?? null, b.pin ? await bcrypt.hash(b.pin, 10) : null, b.password ? await bcrypt.hash(b.password, 10) : null, b.active ?? null],
+    [id, b.name ?? null, b.username ?? null, b.role ?? null, b.pin ? await bcrypt.hash(b.pin, config.bcryptRounds) : null, b.password ? await bcrypt.hash(b.password, config.bcryptRounds) : null, b.active ?? null],
   );
   if (!row) throw notFound('User not found');
   invalidateUser(id);

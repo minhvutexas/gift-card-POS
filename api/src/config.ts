@@ -41,6 +41,8 @@ export const config = {
   signupPerHour: int(process.env.SIGNUP_PER_HOUR, 5),
   /** Platform admin (/platform). Empty = platform admin disabled. */
   platformAdminPassword: process.env.PLATFORM_ADMIN_PASSWORD ?? '',
+  /** bcrypt cost. Tests lower it (each step halves the time); production never goes below 10. */
+  bcryptRounds: Math.max(nodeEnv === 'production' ? 10 : 4, Number(process.env.BCRYPT_ROUNDS) || 10),
   /** Shown to salons that hit their plan limit (and in Feedback & support). */
   support: {
     email: process.env.SUPPORT_EMAIL ?? 'jimmyvu@unijv.com',

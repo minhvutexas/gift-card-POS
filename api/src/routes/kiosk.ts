@@ -34,7 +34,7 @@ export const kioskLimiter = () =>
   });
 
 const GENERIC = 'Card number or PIN is incorrect.';
-const DUMMY_HASH = '$2a$10$CwTycUXWue0Thq9StjUM0uJ8.qdSBPPQNkuz.3ZNPcSjyU6qNkhd6';
+const DUMMY_HASH = `$2a$${String(config.bcryptRounds).padStart(2, '0')}$CwTycUXWue0Thq9StjUM0uJ8.qdSBPPQNkuz.3ZNPcSjyU6qNkhd6`; // same cost as real hashes
 const LOCK_AFTER = 5;
 const LOCK_MIN = 15;
 

@@ -1341,6 +1341,7 @@ END $$;
 --    Salon:     slug "amazing-salon"
 DO $$
 DECLARE v_owner BIGINT; v_term BIGINT; v_card gift_cards; v_pin TEXT; v_bid BIGINT;
+  v_bf INT := COALESCE(NULLIF(current_setting('gc.bcrypt_rounds', true), '')::INT, 10); -- tests lower it
 BEGIN
   IF current_setting('gc.skip_demo_seed', true) = 'on' THEN
     RAISE NOTICE 'Skipping demo seed'; RETURN;
@@ -1353,9 +1354,9 @@ BEGIN
   PERFORM set_config('app.business_id', v_bid::TEXT, true);
 
   INSERT INTO users (name, username, pin_hash, password_hash, role) VALUES
-    ('Owner',   'owner',   crypt('1111', gen_salt('bf', 10)), crypt('owner123',   gen_salt('bf', 10)), 'OWNER'),
-    ('Manager', 'manager', crypt('2222', gen_salt('bf', 10)), crypt('manager123', gen_salt('bf', 10)), 'MANAGER'),
-    ('Front Desk', 'staff', crypt('3333', gen_salt('bf', 10)), NULL, 'STAFF')
+    ('Owner',   'owner',   crypt('1111', gen_salt('bf', v_bf)), crypt('owner123',   gen_salt('bf', v_bf)), 'OWNER'),
+    ('Manager', 'manager', crypt('2222', gen_salt('bf', v_bf)), crypt('manager123', gen_salt('bf', v_bf)), 'MANAGER'),
+    ('Front Desk', 'staff', crypt('3333', gen_salt('bf', v_bf)), NULL, 'STAFF')
   ON CONFLICT DO NOTHING;
 
   INSERT INTO terminals (code, name, kind, api_key_hash) VALUES
@@ -1370,7 +1371,7 @@ BEGIN
 
   SELECT id INTO v_owner FROM users WHERE username = 'owner';
   SELECT id INTO v_term  FROM terminals WHERE code = 'FRONT-DESK-1';
-  v_pin := crypt('1234', gen_salt('bf', 10));
+  v_pin := crypt('1234', gen_salt('bf', v_bf));
 
   -- 3460001: $100 → redeemed $85 → $15.00 PARTIALUSED
   v_card := fn_issue_card('3460001', 10000, TRUE, NULL, NULL, NULL, NULL, NULL, v_pin, 'POS', 'USER', v_owner, v_term);

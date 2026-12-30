@@ -250,7 +250,7 @@ export async function verifyPin(pin: string, opts: { userId?: number; roles?: st
   throw new ApiError(401, 'PIN_INVALID', 'Incorrect PIN', 'pin');
 }
 
-const DUMMY_HASH = '$2a$10$CwTycUXWue0Thq9StjUM0uJ8.qdSBPPQNkuz.3ZNPcSjyU6qNkhd6';
+const DUMMY_HASH = `$2a$${String(config.bcryptRounds).padStart(2, '0')}$CwTycUXWue0Thq9StjUM0uJ8.qdSBPPQNkuz.3ZNPcSjyU6qNkhd6`; // same cost as real hashes
 const ownerOnly = () =>
   new ApiError(403, 'PASSWORD_LOGIN_OWNER_ONLY', 'Only the salon owner signs in with a password. Staff and managers use their PIN on the front-desk device.');
 
